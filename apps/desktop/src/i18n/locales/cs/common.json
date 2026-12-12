@@ -71,6 +71,13 @@
     "allow": "Povolit",
     "deny": "Zamítnout"
   },
+  "externalLinkDialog": {
+    "title": "Otevřít externí aplikaci?",
+    "message": "Tento odkaz otevře aplikaci ve vašem počítači:\n\n{{url}}\n\nPokračujte pouze tehdy, pokud důvěřujete zdroji tohoto odkazu.",
+    "open": "Otevřít",
+    "cancel": "Zrušit",
+    "alwaysAllow": "Vždy povolit serveru {{name}} otevírat odkazy {{scheme}}"
+  },
   "sourcePicker": {
     "title": "Vyberte, co sdílet",
     "screens": "Obrazovky",
@@ -172,7 +179,11 @@
     "attenuateWhenOthersSpeak": "Když mluví ostatní",
     "attenuateWhenOthersSpeakDescription": "Sníží hlasitost ostatních aplikací, když v hlasovém kanálu mluví někdo jiný.",
     "attenuateWhenSelfSpeaks": "Když mluvím já",
-    "attenuateWhenSelfSpeaksDescription": "Sníží hlasitost ostatních aplikací, když mluvíte do mikrofonu."
+    "attenuateWhenSelfSpeaksDescription": "Sníží hlasitost ostatních aplikací, když mluvíte do mikrofonu.",
+    "trustedLinks": "Důvěryhodné odkazy",
+    "trustedLinksDescription": "Odkazy, které tyto servery mohou otevírat v jiných aplikacích bez dotazu.",
+    "noTrustedLinks": "Zatím žádné důvěryhodné odkazy. Přidáte je zaškrtnutím „Vždy povolit“, když server otevírá odkaz do aplikace.",
+    "revokeTrustedLink": "Přestat důvěřovat"
   },
   "updateDialog": {
     "title": "Aktualizace je připravena",

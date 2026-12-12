@@ -71,6 +71,13 @@
     "allow": "Permitir",
     "deny": "Negar"
   },
+  "externalLinkDialog": {
+    "title": "Abrir um aplicativo externo?",
+    "message": "Este link vai abrir um aplicativo no seu computador:\n\n{{url}}\n\nSó continue se você confia na origem deste link.",
+    "open": "Abrir",
+    "cancel": "Cancelar",
+    "alwaysAllow": "Sempre permitir que {{name}} abra links {{scheme}}"
+  },
   "sourcePicker": {
     "title": "Escolha o que compartilhar",
     "screens": "Telas",
@@ -172,7 +179,11 @@
     "attenuateWhenOthersSpeak": "Quando outros falarem",
     "attenuateWhenOthersSpeakDescription": "Diminui o volume de outros aplicativos quando alguém falar no seu canal de voz.",
     "attenuateWhenSelfSpeaks": "Quando eu falar",
-    "attenuateWhenSelfSpeaksDescription": "Diminui o volume de outros aplicativos quando você falar no seu microfone."
+    "attenuateWhenSelfSpeaksDescription": "Diminui o volume de outros aplicativos quando você falar no seu microfone.",
+    "trustedLinks": "Links confiáveis",
+    "trustedLinksDescription": "Links que estes servidores podem abrir em outros aplicativos sem perguntar.",
+    "noTrustedLinks": "Nenhum link confiável ainda. Marque \"Sempre permitir\" quando um servidor abrir um link de aplicativo para adicionar um.",
+    "revokeTrustedLink": "Deixar de confiar"
   },
   "updateDialog": {
     "title": "Atualização pronta",

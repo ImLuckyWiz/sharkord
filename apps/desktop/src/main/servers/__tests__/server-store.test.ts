@@ -43,7 +43,8 @@ describe('server store', () => {
       railHidden: false,
       selectedId: null,
       settings: DEFAULT_SETTINGS,
-      mediaAllowedIds: []
+      mediaAllowedIds: [],
+      allowedLinkSchemes: []
     });
   });
 
@@ -53,7 +54,8 @@ describe('server store', () => {
       railHidden: false,
       selectedId: null,
       settings: DEFAULT_SETTINGS,
-      mediaAllowedIds: []
+      mediaAllowedIds: [],
+      allowedLinkSchemes: []
     });
 
     expect(readStore(filePath).servers).toEqual([SERVER, OTHER]);
@@ -65,7 +67,8 @@ describe('server store', () => {
       railHidden: true,
       selectedId: null,
       settings: DEFAULT_SETTINGS,
-      mediaAllowedIds: []
+      mediaAllowedIds: [],
+      allowedLinkSchemes: []
     });
 
     expect(readStore(filePath).railHidden).toBe(true);
@@ -77,7 +80,8 @@ describe('server store', () => {
       railHidden: false,
       selectedId: OTHER.id,
       settings: DEFAULT_SETTINGS,
-      mediaAllowedIds: []
+      mediaAllowedIds: [],
+      allowedLinkSchemes: []
     });
 
     expect(readStore(filePath).selectedId).toBe(OTHER.id);
@@ -113,7 +117,8 @@ describe('server store', () => {
         attenuateWhenOthersSpeak: false,
         attenuateWhenSelfSpeaks: true
       },
-      mediaAllowedIds: []
+      mediaAllowedIds: [],
+      allowedLinkSchemes: []
     });
 
     expect(readStore(filePath).settings).toEqual({
@@ -222,7 +227,8 @@ describe('server store', () => {
       railHidden: false,
       selectedId: null,
       settings: DEFAULT_SETTINGS,
-      mediaAllowedIds: [OTHER.id]
+      mediaAllowedIds: [OTHER.id],
+      allowedLinkSchemes: []
     });
 
     expect(readStore(filePath).mediaAllowedIds).toEqual([OTHER.id]);
@@ -242,6 +248,27 @@ describe('server store', () => {
     expect(readStore(filePath).mediaAllowedIds).toEqual([SERVER.id]);
   });
 
+  test('drops link scheme grants that are malformed and starts without any', () => {
+    expect(readStore(filePath).allowedLinkSchemes).toEqual([]);
+
+    writeFileSync(
+      filePath,
+      JSON.stringify({
+        servers: [SERVER],
+        allowedLinkSchemes: [
+          { serverId: SERVER.id, protocol: 'syncplay:' },
+          { serverId: SERVER.id },
+          'syncplay:',
+          null
+        ]
+      })
+    );
+
+    expect(readStore(filePath).allowedLinkSchemes).toEqual([
+      { serverId: SERVER.id, protocol: 'syncplay:' }
+    ]);
+  });
+
   test('creates missing parent folders when saving', () => {
     const nested = path.join(dir, 'a', 'b', STORE_FILE_NAME);
 
@@ -250,7 +277,8 @@ describe('server store', () => {
       railHidden: false,
       selectedId: null,
       settings: DEFAULT_SETTINGS,
-      mediaAllowedIds: []
+      mediaAllowedIds: [],
+      allowedLinkSchemes: []
     });
 
     expect(readStore(nested).servers).toEqual([SERVER]);
@@ -262,14 +290,16 @@ describe('server store', () => {
       railHidden: true,
       selectedId: null,
       settings: DEFAULT_SETTINGS,
-      mediaAllowedIds: []
+      mediaAllowedIds: [],
+      allowedLinkSchemes: []
     });
     writeStore(filePath, {
       servers: [OTHER],
       railHidden: false,
       selectedId: null,
       settings: DEFAULT_SETTINGS,
-      mediaAllowedIds: []
+      mediaAllowedIds: [],
+      allowedLinkSchemes: []
     });
 
     expect(readStore(filePath)).toEqual({
@@ -277,7 +307,8 @@ describe('server store', () => {
       railHidden: false,
       selectedId: null,
       settings: DEFAULT_SETTINGS,
-      mediaAllowedIds: []
+      mediaAllowedIds: [],
+      allowedLinkSchemes: []
     });
   });
 
@@ -289,7 +320,8 @@ describe('server store', () => {
       railHidden: false,
       selectedId: null,
       settings: DEFAULT_SETTINGS,
-      mediaAllowedIds: []
+      mediaAllowedIds: [],
+      allowedLinkSchemes: []
     });
   });
 
@@ -301,7 +333,8 @@ describe('server store', () => {
       railHidden: false,
       selectedId: null,
       settings: DEFAULT_SETTINGS,
-      mediaAllowedIds: []
+      mediaAllowedIds: [],
+      allowedLinkSchemes: []
     });
   });
 

@@ -71,6 +71,13 @@
     "allow": "Permitir",
     "deny": "Denegar"
   },
+  "externalLinkDialog": {
+    "title": "¿Abrir una aplicación externa?",
+    "message": "Este enlace abrirá una aplicación en tu equipo:\n\n{{url}}\n\nContinúa solo si confías en el origen de este enlace.",
+    "open": "Abrir",
+    "cancel": "Cancelar",
+    "alwaysAllow": "Permitir siempre que {{name}} abra enlaces {{scheme}}"
+  },
   "sourcePicker": {
     "title": "Elige qué compartir",
     "screens": "Pantallas",
@@ -172,7 +179,11 @@
     "attenuateWhenOthersSpeak": "Cuando otros hablen",
     "attenuateWhenOthersSpeakDescription": "Baja el volumen de otras aplicaciones cuando otra persona hable en tu canal de voz.",
     "attenuateWhenSelfSpeaks": "Cuando yo hable",
-    "attenuateWhenSelfSpeaksDescription": "Baja el volumen de otras aplicaciones cuando hables por tu micrófono."
+    "attenuateWhenSelfSpeaksDescription": "Baja el volumen de otras aplicaciones cuando hables por tu micrófono.",
+    "trustedLinks": "Enlaces de confianza",
+    "trustedLinksDescription": "Enlaces que estos servidores pueden abrir en otras aplicaciones sin preguntar.",
+    "noTrustedLinks": "Aún no hay enlaces de confianza. Marca «Permitir siempre» cuando un servidor abra un enlace de aplicación para añadir uno.",
+    "revokeTrustedLink": "Dejar de confiar"
   },
   "updateDialog": {
     "title": "Actualización lista",
