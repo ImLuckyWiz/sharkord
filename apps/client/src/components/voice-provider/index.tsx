@@ -31,7 +31,11 @@ import { releaseStalePictureInPicture } from '@/helpers/picture-in-picture';
 import { registerVoiceDebugSource } from '@/helpers/voice-debug';
 import { useScreenShareSupport } from '@/hooks/use-screen-share-support';
 import { getTRPCClient } from '@/lib/trpc';
-import { NoiseSuppression, type TStreamQuality } from '@/types';
+import {
+  NoiseSuppression,
+  ScreenDegradationPreference,
+  type TStreamQuality
+} from '@/types';
 import {
   DEFAULT_BITRATE,
   getErrorMessage,
@@ -80,6 +84,7 @@ import {
   type TRemoteQualityLayers,
   type TStreamQualitySettings
 } from './helpers';
+import { useJoinVoice } from './hooks/use-join-voice';
 import { useLocalStreams } from './hooks/use-local-streams';
 import { useRemoteStreams } from './hooks/use-remote-streams';
 import { useTransportStats } from './hooks/use-transport-stats';
@@ -93,7 +98,6 @@ import { useVoiceHotkeys } from './hooks/use-voice-hotkeys';
 import { useVoiceSessionRecovery } from './hooks/use-voice-session-recovery';
 import { SIMULCAST_WEBCAM_MAX_BITRATE } from './statics';
 import { VoiceStatsContext } from './stats-context';
-import { VolumeControlProvider } from './volume-control-context';
 
 type AudioVideoRefs = {
   videoRef: React.RefObject<HTMLVideoElement | null>;
@@ -151,10 +155,7 @@ export type TVoiceProvider = {
     kind: TPausableStreamKind,
     visible: boolean
   ) => Promise<void>;
-  init: (
-    routerRtpCapabilities: RtpCapabilities,
-    channelId: number
-  ) => Promise<void>;
+  join: (channelId: number) => Promise<boolean>;
 } & Pick<
   ReturnType<typeof useLocalStreams>,
   | 'localAudioStream'
@@ -190,7 +191,7 @@ const DEFAULT_VOICE_PROVIDER: TVoiceProvider = {
   isStreamUnplayable: () => false,
   setStreamPaused: () => Promise.resolve(),
   setStreamVisible: () => Promise.resolve(),
-  init: () => Promise.resolve(),
+  join: () => Promise.resolve(false),
   toggleMic: () => Promise.resolve(),
   toggleSound: () => Promise.resolve(),
   toggleWebcam: () => Promise.resolve(),
@@ -714,7 +715,7 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
           echoCancellation: devices.echoCancellation,
           noiseSuppression: useStandardNs,
           sampleRate: useDtln ? 16000 : undefined,
-          channelCount: 1
+          channelCount: devices.stereoInput ? 2 : 1
         },
         video: false
       };
@@ -838,11 +839,11 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
         localAudioProducer.current = await producerTransport.current.produce({
           track: transmitTrack,
           codecOptions: {
-            opusStereo: false,
+            opusStereo: devices.stereoInput,
             opusFec: true,
             opusDtx: false,
             opusMaxPlaybackRate: 48000,
-            opusMaxAverageBitrate: 128000
+            opusMaxAverageBitrate: devices.microphoneBitrate * 1000
           },
           appData: { kind: StreamKind.AUDIO }
         });
@@ -899,7 +900,9 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
     devices.echoCancellation,
     devices.noiseSuppression,
     devices.noiseGateEnabled,
-    devices.noiseGateThresholdDb
+    devices.noiseGateThresholdDb,
+    devices.stereoInput,
+    devices.microphoneBitrate
   ]);
 
   const startWebcamStream = useCallback(async () => {
@@ -1280,6 +1283,29 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
             simulcast: !!simulcastCodec
           });
 
+          const { screenDegradationPreference } = screenSettings;
+          const screenRtpSender = localScreenShareProducer.current?.rtpSender;
+
+          if (
+            screenRtpSender &&
+            screenDegradationPreference !== ScreenDegradationPreference.AUTO
+          ) {
+            try {
+              const parameters = screenRtpSender.getParameters();
+
+              await screenRtpSender.setParameters({
+                ...parameters,
+                degradationPreference: screenDegradationPreference
+              });
+            } catch (error) {
+              // firefox and safari reject or ignore it, the browser default then applies
+              voiceLogger.warn('screen: degradation preference not applied', {
+                preference: screenDegradationPreference,
+                error: getErrorMessage(error)
+              });
+            }
+          }
+
           setScreenShareProducer(localScreenShareProducer.current);
 
           localScreenShareProducer.current?.observer.on('close', async () => {
@@ -1330,7 +1356,8 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
                   opusFec: true,
                   opusDtx: false,
                   opusMaxPlaybackRate: 48000,
-                  opusMaxAverageBitrate: 128000
+                  opusMaxAverageBitrate:
+                    screenSettings.screenAudioBitrate * 1000
                 },
                 appData: { kind: StreamKind.SCREEN_AUDIO }
               });
@@ -1509,6 +1536,8 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
       stopScreenShareStream
     });
 
+  const join = useJoinVoice(init);
+
   useVoiceHotkeys({ toggleMic, toggleSound });
   useVoiceSessionRecovery({ init, cleanup });
 
@@ -1530,6 +1559,7 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
 
   useEffect(() => {
     setVoiceControlsBridge({
+      join,
       setMicMuted: setMicMutedForBridge,
       setSoundMuted: setSoundMutedForBridge
     });
@@ -1537,7 +1567,7 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
     return () => {
       clearVoiceControlsBridge();
     };
-  }, [setMicMutedForBridge, setSoundMutedForBridge]);
+  }, [join, setMicMutedForBridge, setSoundMutedForBridge]);
 
   useVoiceEvents({
     consume,
@@ -1671,7 +1701,7 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
       isStreamUnplayable,
       setStreamPaused,
       setStreamVisible,
-      init,
+      join,
 
       toggleMic,
       toggleSound,
@@ -1701,7 +1731,7 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
       isStreamUnplayable,
       setStreamPaused,
       setStreamVisible,
-      init,
+      join,
 
       toggleMic,
       toggleSound,
@@ -1734,17 +1764,15 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
   return (
     <VoiceProviderContext.Provider value={contextValue}>
       <VoiceStatsContext.Provider value={statsContextValue}>
-        <VolumeControlProvider>
-          <div className="relative">
-            <FloatingPinnedCard
-              remoteUserStreams={remoteUserStreams}
-              externalStreams={externalStreams}
-              localScreenShareStream={localScreenShareStream}
-              localVideoStream={localVideoStream}
-            />
-            {children}
-          </div>
-        </VolumeControlProvider>
+        <div className="relative">
+          <FloatingPinnedCard
+            remoteUserStreams={remoteUserStreams}
+            externalStreams={externalStreams}
+            localScreenShareStream={localScreenShareStream}
+            localVideoStream={localVideoStream}
+          />
+          {children}
+        </div>
       </VoiceStatsContext.Provider>
     </VoiceProviderContext.Provider>
   );
